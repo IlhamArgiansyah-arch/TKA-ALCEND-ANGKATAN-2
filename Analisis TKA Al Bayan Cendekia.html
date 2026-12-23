@@ -1,0 +1,500 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Analisis TKA Al Bayan Cendekia</title>
+<meta name="claude:search" content="Dasbor analisis hasil Tes Kemampuan Akademik (TKA) SMA 2026 untuk 56 peserta di satu sekolah. Menampilkan ringkasan sekolah, sebaran kategori nilai, mata pelajaran pilihan, tabel data, dan analisis per siswa yang bisa diunduh sebagai PDF. Mirip rapor atau laporan hasil ujian nasional.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: tiga tampilan (Ringkasan, Per siswa, Data) dalam satu kolom lebar 1080px; angka dan bar jadi pusat perhatian, warna kategori tetap sama di semua grafik. */
+:root{
+  --bg:#f4f7f6; --surface:#ffffff; --fg:#14211d; --muted:#586a64; --line:#dce4e1; --track:#e8eeec;
+  --accent:#2f4bb7; --accent-soft:#e7ebfa; --accent-fg:#ffffff;
+  --c-kurang:#c4452f; --c-memadai:#d49a14; --c-baik:#238f8b; --c-istimewa:#12663f;
+  --font-head:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --font-body:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1614; --surface:#16221f; --fg:#e5eeeb; --muted:#9bb0aa; --line:#293a36; --track:#223330;
+    --accent:#93a5ff; --accent-soft:#222c55; --accent-fg:#0e1614;
+    --c-kurang:#ee7f6b; --c-memadai:#e8b63d; --c-baik:#4fc4bf; --c-istimewa:#4cbb83;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1614; --surface:#16221f; --fg:#e5eeeb; --muted:#9bb0aa; --line:#293a36; --track:#223330;
+  --accent:#93a5ff; --accent-soft:#222c55; --accent-fg:#0e1614;
+  --c-kurang:#ee7f6b; --c-memadai:#e8b63d; --c-baik:#4fc4bf; --c-istimewa:#4cbb83;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--font-body);
+  padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+h1,h2,h3{font-family:var(--font-head);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.5rem,4.2vw,2.1rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.2rem;font-weight:700}
+h3{font-size:1rem;font-weight:700}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+header.top{padding-block:28px 18px;display:flex;flex-direction:column;gap:6px}
+header.top p{margin:0;max-width:68ch}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:24px;overflow-x:auto}
+nav.tabs a{padding:10px 16px;text-decoration:none;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent)}
+nav.tabs a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,th button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section.view{display:none}
+section.view.on{display:block}
+.stack{display:flex;flex-direction:column;gap:28px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0}
+.panel>h2,.panel>h3{margin-bottom:4px}
+.panel .sub{margin:0 0 16px;color:var(--muted);font-size:.9rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.tile .big{font-family:var(--font-head);font-size:2rem;font-weight:700;line-height:1.1;margin:6px 0 2px}
+.tile .small{font-size:.85rem;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.insight{margin:0;padding:14px 16px;border-radius:8px;background:var(--accent-soft);font-size:.95rem}
+/* kategori */
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;margin-bottom:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.k-Kurang{--kc:var(--c-kurang)}.k-Memadai{--kc:var(--c-memadai)}.k-Baik{--kc:var(--c-baik)}.k-Istimewa{--kc:var(--c-istimewa)}
+.dot{background:var(--kc)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;padding:2px 10px 2px 8px;border-radius:99px;border:1px solid var(--line);background:var(--surface);white-space:nowrap}
+.pill .dot{margin:0}
+.stackbar{display:flex;height:30px;border-radius:6px;overflow:hidden;background:var(--track)}
+.stackbar span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:.8rem;font-weight:600;min-width:0;background:var(--kc)}
+.stackbar.mini{height:12px}
+.sbrow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:10px}
+@media (max-width:560px){.sbrow{grid-template-columns:minmax(0,1fr);gap:4px}}
+.seg{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.seg button{border:0;background:var(--surface);color:var(--fg);padding:7px 14px;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+svg.chart{width:100%;height:auto;display:block}
+svg.chart text{fill:var(--muted);font:11px var(--font-body)}
+svg.chart .bar{fill:var(--accent)}
+svg.chart .axis{stroke:var(--line);stroke-width:1;fill:none}
+svg.chart .ref{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+th{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--bg);white-space:nowrap}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+td.r,th.r{text-align:right}
+td .sc{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+td .sc .pill{font-size:.7rem;padding:0 8px 0 6px}
+td .pl{display:flex;flex-direction:column;gap:2px;min-width:140px}
+.linkbtn{all:unset;cursor:pointer;color:var(--accent);font-weight:600}
+.linkbtn:hover{text-decoration:underline}
+.linkbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* kontrol */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.78rem;font-weight:600;color:var(--muted)}
+input[type=search],select{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);min-width:0;max-width:100%}
+select{min-width:260px}
+.btn{font:inherit;font-weight:600;padding:9px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);cursor:pointer}
+.btn.ghost{background:var(--surface);color:var(--accent)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.status{min-height:1.4em;font-size:.88rem;color:var(--muted)}
+/* per siswa */
+.shead{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start}
+.shead h2{font-size:1.5rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--surface)}
+.kpi .v{font-family:var(--font-head);font-size:1.5rem;font-weight:700}
+.kpi .l{font-size:.8rem;color:var(--muted)}
+.cmp{display:flex;flex-direction:column;gap:16px}
+.cmp-row .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.cmp-row .nm{font-weight:600}
+.cmp-row .nm small{font-weight:500;color:var(--muted);margin-left:6px}
+.track{position:relative;height:20px;border-radius:4px;background:var(--track)}
+.zone{position:absolute;top:0;bottom:0}
+.zone.b{background:color-mix(in srgb,var(--c-baik) 20%,transparent)}
+.zone.i{background:color-mix(in srgb,var(--c-istimewa) 24%,transparent)}
+.fill{position:absolute;left:0;top:4px;bottom:4px;border-radius:3px;background:var(--kc)}
+.avgm{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--fg)}
+.axisrow{position:relative;height:18px;font-size:.72rem;color:var(--muted);margin-top:4px}
+.axisrow span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.axisrow span:first-child{transform:none}
+.axisrow span:last-child{transform:translateX(-100%)}
+.notes{display:flex;flex-direction:column;gap:14px}
+.notes h3{font-size:.95rem;margin-bottom:2px}
+.notes p{margin:0;max-width:75ch}
+.notes ul{margin:4px 0 0;padding-left:20px}
+.foot{font-size:.82rem;color:var(--muted);margin-top:28px;max-width:80ch}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.fill{transition:width .4s ease}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Tes Kemampuan Akademik SMA/MA 2026</span>
+    <h1>SMA Pesantren Unggul Al Bayan Cendekia</h1>
+    <p class="muted">Analisis dari Daftar Kolektif Hasil TKA (DKHTKA) yang dicetak 23 Desember 2026. Kabupaten Cianjur, <span id="nPes">56</span> peserta.</p>
+  </header>
+
+  <nav class="tabs" aria-label="Tampilan">
+    <a href="#ringkasan" data-tab="ringkasan">Ringkasan sekolah</a>
+    <a href="#siswa" data-tab="siswa">Analisis per siswa</a>
+    <a href="#data" data-tab="data">Data lengkap</a>
+  </nav>
+
+  <section class="view" id="v-ringkasan">
+    <div class="stack">
+      <div class="tiles" id="tiles"></div>
+      <p class="insight" id="insight"></p>
+      <div class="panel">
+        <h2>Sebaran kategori mata pelajaran wajib</h2>
+        <p class="sub">Jumlah peserta pada setiap kategori hasil, sesuai keterangan di DKHTKA.</p>
+        <div class="legend" id="legend"></div>
+        <div id="catbars"></div>
+      </div>
+      <div class="panel">
+        <h2>Sebaran nilai</h2>
+        <p class="sub">Jumlah peserta pada setiap rentang 50 poin. Garis putus-putus menandai perkiraan batas kategori Baik dan Istimewa.</p>
+        <div class="seg" role="group" aria-label="Pilih mata pelajaran" id="histseg"></div>
+        <div id="hist"></div>
+      </div>
+      <div class="panel">
+        <h2>Mata pelajaran pilihan</h2>
+        <p class="sub">Satu peserta memilih dua mata pelajaran, sehingga jumlah peminat dihitung dari kedua pilihan. Nilai antar mata pelajaran pilihan tidak langsung sebanding.</p>
+        <div class="tablewrap"><table id="pilTable"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-siswa">
+    <div class="stack">
+      <div class="panel">
+        <div class="controls">
+          <div class="field"><label for="q">Cari nama</label><input type="search" id="q" placeholder="Ketik sebagian nama" autocomplete="off"></div>
+          <div class="field"><label for="sel">Pilih siswa</label><select id="sel"></select></div>
+          <button class="btn ghost" id="prev" type="button" aria-label="Siswa sebelumnya">Sebelumnya</button>
+          <button class="btn ghost" id="next" type="button" aria-label="Siswa berikutnya">Berikutnya</button>
+        </div>
+      </div>
+      <div id="student"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-data">
+    <div class="stack">
+      <div class="panel">
+        <div class="controls" style="justify-content:space-between">
+          <div class="field"><label for="dq">Cari nama atau mata pelajaran</label><input type="search" id="dq" placeholder="Contoh: Biologi" autocomplete="off"></div>
+          <button class="btn ghost" id="csvAll" type="button" hidden>Unduh data (CSV)</button>
+        </div>
+        <p class="status" id="dstatus" role="status"></p>
+        <div class="tablewrap"><table id="dtable"></table></div>
+        <p class="sub" style="margin-top:12px">Klik judul kolom untuk mengurutkan. Klik nama untuk membuka analisis siswa.</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">Nama dan nilai diambil dari DKHTKA. NISN, nomor peserta, serta tempat dan tanggal lahir sengaja tidak dimuat. Batas kategori (Memadai di bawah 600, Baik 600 sampai 725, Istimewa di atas 725) adalah perkiraan dari sebaran data DKHTKA, bukan ketentuan resmi. Peringkat dan rata-rata hanya membandingkan peserta di sekolah ini.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const RAW = [{"no":1,"nama":"NAFHAH ALHAURA FATHIYA H","indo":652.78,"indoK":"Baik","ing":671.28,"ingK":"Baik","mat":449.65,"matK":"Memadai","p1":"Sosiologi","v1":701.14,"k1":"Baik","p2":"Sejarah","v2":702.94,"k2":"Baik"},{"no":2,"nama":"Farras Faqihuddin","indo":694.09,"indoK":"Baik","ing":675.51,"ingK":"Baik","mat":766.05,"matK":"Istimewa","p1":"Matematika Tingkat Lanjut","v1":590.23,"k1":"Memadai","p2":"Fisika","v2":600.72,"k2":"Baik"},{"no":3,"nama":"Muhammad Thoriq Hamami","indo":754.68,"indoK":"Istimewa","ing":676.41,"ingK":"Baik","mat":587.38,"matK":"Memadai","p1":"Matematika Tingkat Lanjut","v1":592.48,"k1":"Memadai","p2":"Fisika","v2":472.37,"k2":"Memadai"},{"no":4,"nama":"MUHAMMAD HAFIZ ALFARI","indo":708.09,"indoK":"Baik","ing":735.06,"ingK":"Istimewa","mat":724.8,"matK":"Baik","p1":"Matematika Tingkat Lanjut","v1":557.43,"k1":"Memadai","p2":"Fisika","v2":538.51,"k2":"Memadai"},{"no":5,"nama":"RICCIVA MARISIWA","indo":645.24,"indoK":"Baik","ing":643.69,"ingK":"Baik","mat":469.47,"matK":"Memadai","p1":"Biologi","v1":665.12,"k1":"Baik","p2":"Kimia","v2":610.33,"k2":"Baik"},{"no":6,"nama":"RASYAD MUHAMMAD ADIQITA PUTRA","indo":638.52,"indoK":"Baik","ing":688.89,"ingK":"Baik","mat":532.71,"matK":"Memadai","p1":"Biologi","v1":653.86,"k1":"Baik","p2":"Bahasa Indonesia Tingkat Lanjut","v2":622.11,"k2":"Baik"},{"no":7,"nama":"Fathan Abdillah Ramadhan","indo":780.36,"indoK":"Istimewa","ing":696.78,"ingK":"Baik","mat":654.79,"matK":"Baik","p1":"Ekonomi","v1":708.67,"k1":"Baik","p2":"Sosiologi","v2":701.76,"k2":"Baik"},{"no":8,"nama":"Jacynda Faila Syifa","indo":635.84,"indoK":"Baik","ing":715.68,"ingK":"Baik","mat":605.59,"matK":"Baik","p1":"Matematika Tingkat Lanjut","v1":528.71,"k1":"Memadai","p2":"Fisika","v2":610.99,"k2":"Baik"},{"no":9,"nama":"GHOZY RAHMAN GHANI","indo":686.12,"indoK":"Baik","ing":715.53,"ingK":"Baik","mat":719.46,"matK":"Baik","p1":"Fisika","v1":532.85,"k1":"Memadai","p2":"Matematika Tingkat Lanjut","v2":515.72,"k2":"Memadai"},{"no":10,"nama":"Maliqo Alleandra Darmawan","indo":791.02,"indoK":"Istimewa","ing":732.35,"ingK":"Istimewa","mat":703.85,"matK":"Baik","p1":"Fisika","v1":566.15,"k1":"Memadai","p2":"Kimia","v2":633.03,"k2":"Baik"},{"no":11,"nama":"Muhammad Albanna Ridho Susanto","indo":685.01,"indoK":"Baik","ing":635.59,"ingK":"Baik","mat":596.94,"matK":"Memadai","p1":"Matematika Tingkat Lanjut","v1":552.79,"k1":"Memadai","p2":"Fisika","v2":405.41,"k2":"Memadai"},{"no":12,"nama":"MUHAMMAD NABIL SULTAN ALVARO","indo":619.32,"indoK":"Baik","ing":633.85,"ingK":"Baik","mat":577.06,"matK":"Memadai","p1":"Ekonomi","v1":603.79,"k1":"Baik","p2":"Sosiologi","v2":663.8,"k2":"Baik"},{"no":13,"nama":"MOCHAMMAD SULTHAN AZFAR AFFANDI","indo":648.84,"indoK":"Baik","ing":597.59,"ingK":"Memadai","mat":618.15,"matK":"Baik","p1":"Biologi","v1":666.22,"k1":"Baik","p2":"Kimia","v2":721.59,"k2":"Baik"},{"no":14,"nama":"Najla Luqman","indo":764.93,"indoK":"Istimewa","ing":713.78,"ingK":"Baik","mat":582.83,"matK":"Memadai","p1":"Biologi","v1":696.76,"k1":"Baik","p2":"Kimia","v2":552.4,"k2":"Memadai"},{"no":15,"nama":"ALELIO ANTARES ZAHID","indo":687.11,"indoK":"Baik","ing":665.62,"ingK":"Baik","mat":753.82,"matK":"Istimewa","p1":"Matematika Tingkat Lanjut","v1":538.69,"k1":"Memadai","p2":"Fisika","v2":533.09,"k2":"Memadai"},{"no":16,"nama":"NABIL NARARYA IBRAHIM","indo":732.67,"indoK":"Istimewa","ing":687.91,"ingK":"Baik","mat":582.55,"matK":"Memadai","p1":"Matematika Tingkat Lanjut","v1":575.24,"k1":"Memadai","p2":"Fisika","v2":585.93,"k2":"Memadai"},{"no":17,"nama":"SATRYA MAULANA AKBAR","indo":711.98,"indoK":"Baik","ing":686.74,"ingK":"Baik","mat":520.61,"matK":"Memadai","p1":"Ekonomi","v1":610.57,"k1":"Baik","p2":"Bahasa Inggris Tingkat Lanjut","v2":539.59,"k2":"Memadai"},{"no":18,"nama":"GATHAN FEBRYAN ANGGARA","indo":631.83,"indoK":"Baik","ing":643.5,"ingK":"Baik","mat":631.68,"matK":"Baik","p1":"Kimia","v1":497.79,"k1":"Memadai","p2":"Biologi","v2":712.27,"k2":"Baik"},{"no":19,"nama":"AHMADDIEN RASHYBIMO KRESNAPATI","indo":690.02,"indoK":"Baik","ing":684.88,"ingK":"Baik","mat":660.91,"matK":"Baik","p1":"Fisika","v1":654.38,"k1":"Baik","p2":"Kimia","v2":718.96,"k2":"Baik"},{"no":20,"nama":"Bima Dwi Satria","indo":646.01,"indoK":"Baik","ing":653.94,"ingK":"Baik","mat":664.71,"matK":"Baik","p1":"Matematika Tingkat Lanjut","v1":639.47,"k1":"Baik","p2":"Fisika","v2":483.65,"k2":"Memadai"},{"no":21,"nama":"KRISNA SATRIA ANGGORO","indo":760.85,"indoK":"Istimewa","ing":702.66,"ingK":"Baik","mat":754.73,"matK":"Istimewa","p1":"Fisika","v1":626.31,"k1":"Baik","p2":"Matematika Tingkat Lanjut","v2":578.17,"k2":"Memadai"},{"no":22,"nama":"LAYYA LARAS KEMUNING","indo":545.33,"indoK":"Memadai","ing":499.42,"ingK":"Memadai","mat":409.79,"matK":"Memadai","p1":"Biologi","v1":507.23,"k1":"Memadai","p2":"Kimia","v2":519.83,"k2":"Memadai"},{"no":23,"nama":"Mikail Rafif Ahza Suwarna","indo":711.02,"indoK":"Baik","ing":726.94,"ingK":"Istimewa","mat":550.16,"matK":"Memadai","p1":"Geografi","v1":637.07,"k1":"Baik","p2":"Ekonomi","v2":618.24,"k2":"Baik"},{"no":24,"nama":"Ouji Muhammad Kenzie","indo":713.88,"indoK":"Baik","ing":740.48,"ingK":"Istimewa","mat":704.05,"matK":"Baik","p1":"Matematika Tingkat Lanjut","v1":645.17,"k1":"Baik","p2":"Fisika","v2":655.28,"k2":"Baik"},{"no":25,"nama":"Syed Fatah Rizky Mulyana","indo":563.04,"indoK":"Memadai","ing":617.69,"ingK":"Baik","mat":567.85,"matK":"Memadai","p1":"Fisika","v1":477.55,"k1":"Memadai","p2":"Kimia","v2":479.45,"k2":"Memadai"},{"no":26,"nama":"Akbar Hisyam Ramadhan","indo":642.58,"indoK":"Baik","ing":730.86,"ingK":"Istimewa","mat":691.34,"matK":"Baik","p1":"Ekonomi","v1":457.87,"k1":"Memadai","p2":"Sosiologi","v2":614.01,"k2":"Baik"},{"no":27,"nama":"AHMAD RIDHO PANGESTU","indo":642.2,"indoK":"Baik","ing":601.76,"ingK":"Baik","mat":573.06,"matK":"Memadai","p1":"Matematika Tingkat Lanjut","v1":482.9,"k1":"Memadai","p2":"Fisika","v2":517.49,"k2":"Memadai"},{"no":28,"nama":"FAHLA MAULDY ARRAHNI","indo":688.02,"indoK":"Baik","ing":653.3,"ingK":"Baik","mat":561.52,"matK":"Memadai","p1":"Biologi","v1":676.54,"k1":"Baik","p2":"Kimia","v2":493.06,"k2":"Memadai"},{"no":29,"nama":"MUHAMAD ALLIF AL FAQIH","indo":625.03,"indoK":"Baik","ing":727.41,"ingK":"Istimewa","mat":514.57,"matK":"Memadai","p1":"Sosiologi","v1":718.43,"k1":"Baik","p2":"Bahasa Inggris Tingkat Lanjut","v2":569.6,"k2":"Memadai"},{"no":30,"nama":"NIKEISHA VANIA RAMA PUTRI","indo":651.47,"indoK":"Baik","ing":557.56,"ingK":"Memadai","mat":441.92,"matK":"Memadai","p1":"Sosiologi","v1":664.27,"k1":"Baik","p2":"Bahasa Indonesia Tingkat Lanjut","v2":604.45,"k2":"Baik"},{"no":31,"nama":"Meiliya","indo":674.93,"indoK":"Baik","ing":711.22,"ingK":"Baik","mat":471.04,"matK":"Memadai","p1":"Sosiologi","v1":735.71,"k1":"Istimewa","p2":"Bahasa Inggris Tingkat Lanjut","v2":538.62,"k2":"Memadai"},{"no":32,"nama":"Aghniyah Dasya Darmono","indo":703.65,"indoK":"Baik","ing":740.48,"ingK":"Istimewa","mat":712.6,"matK":"Baik","p1":"Kimia","v1":761.58,"k1":"Istimewa","p2":"Matematika Tingkat Lanjut","v2":595.65,"k2":"Memadai"},{"no":33,"nama":"NABIL SYARIFA QOYRILAN","indo":603.74,"indoK":"Baik","ing":595.68,"ingK":"Memadai","mat":602.31,"matK":"Baik","p1":"Matematika Tingkat Lanjut","v1":432.61,"k1":"Memadai","p2":"Fisika","v2":548.16,"k2":"Memadai"},{"no":34,"nama":"NI MADE GIANA BRILLIANT","indo":685.04,"indoK":"Baik","ing":584.96,"ingK":"Memadai","mat":525.85,"matK":"Memadai","p1":"Pendidikan Pancasila dan Kewarganegaraan","v1":579.61,"k1":"Memadai","p2":"Bahasa Jepang","v2":572.88,"k2":"Memadai"},{"no":35,"nama":"ARINA ZAHROTUL MUFIDAH","indo":532.9,"indoK":"Memadai","ing":507.2,"ingK":"Memadai","mat":468.86,"matK":"Memadai","p1":"Biologi","v1":498.62,"k1":"Memadai","p2":"Kimia","v2":480.25,"k2":"Memadai"},{"no":36,"nama":"SHAZIA DURROTUL HIKMAH","indo":649.64,"indoK":"Baik","ing":564.13,"ingK":"Memadai","mat":417.52,"matK":"Memadai","p1":"Biologi","v1":537.31,"k1":"Memadai","p2":"Kimia","v2":614.17,"k2":"Baik"},{"no":37,"nama":"MUHAMAD AZZAM","indo":528.04,"indoK":"Memadai","ing":567.15,"ingK":"Memadai","mat":447.31,"matK":"Memadai","p1":"Ekonomi","v1":479.15,"k1":"Memadai","p2":"Sosiologi","v2":564.23,"k2":"Memadai"},{"no":38,"nama":"BULAN RAJANI","indo":515.19,"indoK":"Memadai","ing":489.83,"ingK":"Memadai","mat":511.16,"matK":"Memadai","p1":"Biologi","v1":449.34,"k1":"Memadai","p2":"Kimia","v2":414.5,"k2":"Memadai"},{"no":39,"nama":"AMIRA AYSKA PRASETYO","indo":570.46,"indoK":"Memadai","ing":554.82,"ingK":"Memadai","mat":444.61,"matK":"Memadai","p1":"Geografi","v1":470.28,"k1":"Memadai","p2":"Ekonomi","v2":554.04,"k2":"Memadai"},{"no":40,"nama":"ALBANI ADHITYADIRGANTARA","indo":577.44,"indoK":"Memadai","ing":675.43,"ingK":"Baik","mat":447.39,"matK":"Memadai","p1":"Kimia","v1":441.24,"k1":"Memadai","p2":"Fisika","v2":409.47,"k2":"Memadai"},{"no":41,"nama":"KEANU EL GHANIE FAADHIL","indo":621.75,"indoK":"Baik","ing":604.98,"ingK":"Baik","mat":483.48,"matK":"Memadai","p1":"Bahasa Indonesia Tingkat Lanjut","v1":694.08,"k1":"Baik","p2":"Matematika Tingkat Lanjut","v2":528.76,"k2":"Memadai"},{"no":42,"nama":"Nabila Aliya Zahra","indo":640.09,"indoK":"Baik","ing":656.25,"ingK":"Baik","mat":685.86,"matK":"Baik","p1":"Matematika Tingkat Lanjut","v1":640.46,"k1":"Baik","p2":"Biologi","v2":737.41,"k2":"Istimewa"},{"no":43,"nama":"KIYOSYEKA ATAMA KURNIAWAN PUTRA","indo":453.96,"indoK":"Memadai","ing":509.99,"ingK":"Memadai","mat":380.48,"matK":"Kurang","p1":"Bahasa Indonesia Tingkat Lanjut","v1":420.18,"k1":"Memadai","p2":"Sosiologi","v2":513.04,"k2":"Memadai"},{"no":44,"nama":"ALFIANI RAUDLATUL JANNAH","indo":624.5,"indoK":"Baik","ing":721.04,"ingK":"Baik","mat":461.49,"matK":"Memadai","p1":"Bahasa Inggris Tingkat Lanjut","v1":470.56,"k1":"Memadai","p2":"Bahasa Indonesia Tingkat Lanjut","v2":630.69,"k2":"Baik"},{"no":45,"nama":"HAIFA H AZHARA","indo":585.48,"indoK":"Memadai","ing":589.13,"ingK":"Memadai","mat":537.42,"matK":"Memadai","p1":"Biologi","v1":607.01,"k1":"Baik","p2":"Kimia","v2":605.93,"k2":"Baik"},{"no":46,"nama":"IRFAN AQIL SYAFIQ","indo":583.89,"indoK":"Memadai","ing":652.12,"ingK":"Baik","mat":531.43,"matK":"Memadai","p1":"Matematika Tingkat Lanjut","v1":554.12,"k1":"Memadai","p2":"Bahasa Jepang","v2":516.59,"k2":"Memadai"},{"no":47,"nama":"MIKAYLA RAHMANI","indo":662.43,"indoK":"Baik","ing":740.39,"ingK":"Istimewa","mat":481.25,"matK":"Memadai","p1":"Biologi","v1":505.66,"k1":"Memadai","p2":"Kimia","v2":558.85,"k2":"Memadai"},{"no":48,"nama":"Al Melodi Angely Aripin Putri","indo":484.82,"indoK":"Memadai","ing":586.55,"ingK":"Memadai","mat":553.4,"matK":"Memadai","p1":"Matematika Tingkat Lanjut","v1":494.54,"k1":"Memadai","p2":"Fisika","v2":461.04,"k2":"Memadai"},{"no":49,"nama":"IHSAN ANNADIF FIKRI","indo":502.02,"indoK":"Memadai","ing":617.84,"ingK":"Baik","mat":448.2,"matK":"Memadai","p1":"Matematika Tingkat Lanjut","v1":450.13,"k1":"Memadai","p2":"Bahasa Jepang","v2":636.42,"k2":"Baik"},{"no":50,"nama":"SITI AULIA BILQIS","indo":621.01,"indoK":"Baik","ing":740.48,"ingK":"Istimewa","mat":634.73,"matK":"Baik","p1":"Biologi","v1":657.79,"k1":"Baik","p2":"Kimia","v2":543.51,"k2":"Memadai"},{"no":51,"nama":"MUHAMMAD RASYIQ ZULFIKAR","indo":559.67,"indoK":"Memadai","ing":546.19,"ingK":"Memadai","mat":520.77,"matK":"Memadai","p1":"Biologi","v1":555.75,"k1":"Memadai","p2":"Kimia","v2":511.6,"k2":"Memadai"},{"no":52,"nama":"Rayinda Usty Enira Tonia Putri","indo":531.38,"indoK":"Memadai","ing":582.34,"ingK":"Memadai","mat":457.44,"matK":"Memadai","p1":"Ekonomi","v1":555.82,"k1":"Memadai","p2":"Sosiologi","v2":570.44,"k2":"Memadai"},{"no":53,"nama":"DIVI AQILAH SYAHPUTRI","indo":618.93,"indoK":"Baik","ing":502.4,"ingK":"Memadai","mat":493.24,"matK":"Memadai","p1":"Biologi","v1":594.3,"k1":"Memadai","p2":"Kimia","v2":495.43,"k2":"Memadai"},{"no":54,"nama":"FAREL AL GHAZALI","indo":447.74,"indoK":"Memadai","ing":740.48,"ingK":"Istimewa","mat":449.2,"matK":"Memadai","p1":"Matematika Tingkat Lanjut","v1":517.08,"k1":"Memadai","p2":"Fisika","v2":548.33,"k2":"Memadai"},{"no":55,"nama":"Muhammad Al-Qisth Valenska Putra","indo":522.5,"indoK":"Memadai","ing":698.28,"ingK":"Baik","mat":412.0,"matK":"Memadai","p1":"Bahasa Indonesia Tingkat Lanjut","v1":560.4,"k1":"Memadai","p2":"Bahasa Inggris Tingkat Lanjut","v2":467.83,"k2":"Memadai"},{"no":56,"nama":"SINDY MEISYA AINUR FITRIANI","indo":502.48,"indoK":"Memadai","ing":489.95,"ingK":"Memadai","mat":580.77,"matK":"Memadai","p1":"Sosiologi","v1":534.26,"k1":"Memadai","p2":"Pendidikan Pancasila dan Kewarganegaraan","v2":561.33,"k2":"Memadai"}];
+const CATS = ["Kurang","Memadai","Baik","Istimewa"];
+const CATCOL = {Kurang:[196,69,47],Memadai:[212,154,20],Baik:[35,143,139],Istimewa:[18,102,63]};
+const WAJIB = [{key:"indo",name:"Bahasa Indonesia"},{key:"mat",name:"Matematika"},{key:"ing",name:"Bahasa Inggris"}];
+const SHORT = {"Pendidikan Pancasila dan Kewarganegaraan":"PPKn","Matematika Tingkat Lanjut":"Matematika Tingkat Lanjut"};
+const LO = 300, HI = 800;
+
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf = v => v.toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2});
+const sg = v => (v>0?"+":v<0?"-":"") + nf(Math.abs(v));
+const mean = a => a.reduce((x,y)=>x+y,0)/a.length;
+const title = n => n===n.toUpperCase() ? n.toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()) : n;
+const $ = id => document.getElementById(id);
+const sname = n => SHORT[n] || n;
+
+/* ---------- data ---------- */
+const S = RAW.map(r=>({
+  no:r.no, nama:title(r.nama),
+  items:[
+    {key:"indo",name:"Bahasa Indonesia",type:"wajib",v:r.indo,k:r.indoK},
+    {key:"mat",name:"Matematika",type:"wajib",v:r.mat,k:r.matK},
+    {key:"ing",name:"Bahasa Inggris",type:"wajib",v:r.ing,k:r.ingK},
+    {key:"p1",name:r.p1,type:"pilihan",v:r.v1,k:r.k1},
+    {key:"p2",name:r.p2,type:"pilihan",v:r.v2,k:r.k2}
+  ]
+}));
+S.forEach(s=>{ s.avg = mean(s.items.map(i=>i.v)); s.avgW = mean(s.items.slice(0,3).map(i=>i.v)); });
+S.forEach(s=>{ s.rank = 1 + S.filter(o=>o.avg>s.avg).length; });
+
+const wajibVals = {}; WAJIB.forEach(w=>wajibVals[w.key]=S.map(s=>s.items.find(i=>i.key===w.key).v));
+const pilMap = {};
+S.forEach(s=>s.items.slice(3).forEach(i=>{ (pilMap[i.name]=pilMap[i.name]||[]).push(i); }));
+function bench(it){
+  const vals = it.type==="wajib" ? wajibVals[it.key] : pilMap[it.name].map(x=>x.v);
+  return {vals, n:vals.length, avg:mean(vals)};
+}
+const catCount = arr => { const c={Kurang:0,Memadai:0,Baik:0,Istimewa:0}; arr.forEach(k=>c[k]++); return c; };
+const kc = k => "k-"+k;
+
+/* ---------- tab routing ---------- */
+const TABS = ["ringkasan","siswa","data"];
+function route(){
+  let t = (location.hash||"").replace("#",""); if(!TABS.includes(t)) t="ringkasan";
+  TABS.forEach(x=>{
+    $("v-"+x).classList.toggle("on",x===t);
+    const a = document.querySelector('[data-tab="'+x+'"]');
+    if(x===t) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+  });
+}
+window.addEventListener("hashchange",route);
+
+/* ---------- ringkasan ---------- */
+function renderSummary(){
+  $("nPes").textContent = S.length;
+  $("tiles").innerHTML = WAJIB.map(w=>{
+    const vals = wajibVals[w.key]; const ks = S.map(s=>s.items.find(i=>i.key===w.key).k);
+    const up = ks.filter(k=>k==="Baik"||k==="Istimewa").length;
+    return `<div class="tile"><span class="eyebrow">Rata-rata ${esc(w.name)}</span><div class="big num">${nf(mean(vals))}</div><div class="small num">Tertinggi ${nf(Math.max(...vals))}, terendah ${nf(Math.min(...vals))}<br>${up} dari ${S.length} peserta (${Math.round(up/S.length*100)}%) Baik atau Istimewa</div></div>`;
+  }).join("");
+  const ranked = WAJIB.map(w=>({w,avg:mean(wajibVals[w.key]),low:S.filter(s=>{const k=s.items.find(i=>i.key===w.key).k;return k==="Memadai"||k==="Kurang";}).length})).sort((a,b)=>a.avg-b.avg);
+  const lo = ranked[0], hi = ranked[ranked.length-1];
+  $("insight").innerHTML = `Rata-rata tertinggi ada di <strong>${esc(hi.w.name)}</strong> (${nf(hi.avg)}). Yang terendah <strong>${esc(lo.w.name)}</strong> (${nf(lo.avg)}): ${lo.low} dari ${S.length} peserta masih berada di kategori Memadai atau Kurang.`;
+  $("legend").innerHTML = CATS.map(k=>`<span class="${kc(k)}"><span class="dot"></span>${k}</span>`).join("");
+  $("catbars").innerHTML = WAJIB.map(w=>{
+    const c = catCount(S.map(s=>s.items.find(i=>i.key===w.key).k));
+    return `<div class="sbrow"><strong>${esc(w.name)}</strong>${stackbar(c,S.length,false)}</div>`;
+  }).join("");
+  $("histseg").innerHTML = WAJIB.map((w,i)=>`<button type="button" data-h="${w.key}" aria-pressed="${i===0}">${esc(w.name)}</button>`).join("");
+  $("histseg").addEventListener("click",e=>{
+    const b = e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#histseg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    drawHist(b.dataset.h);
+  });
+  drawHist("indo");
+  const names = Object.keys(pilMap).sort((a,b)=>pilMap[b].length-pilMap[a].length||a.localeCompare(b));
+  $("pilTable").innerHTML = `<thead><tr><th>Mata pelajaran</th><th class="r">Peminat</th><th class="r">Rata-rata</th><th class="r">Tertinggi</th><th class="r">Terendah</th><th style="min-width:180px">Sebaran kategori</th></tr></thead><tbody>`+
+    names.map(n=>{
+      const arr = pilMap[n], vals = arr.map(x=>x.v);
+      return `<tr><td>${esc(n)}</td><td class="r num">${arr.length}</td><td class="r num">${nf(mean(vals))}</td><td class="r num">${nf(Math.max(...vals))}</td><td class="r num">${nf(Math.min(...vals))}</td><td>${stackbar(catCount(arr.map(x=>x.k)),arr.length,true)}</td></tr>`;
+    }).join("")+`</tbody>`;
+}
+function stackbar(c,total,mini){
+  return `<div class="stackbar${mini?" mini":""}" role="img" aria-label="${CATS.map(k=>k+" "+c[k]).join(", ")}">`+
+    CATS.filter(k=>c[k]>0).map(k=>`<span class="${kc(k)}" style="flex:${c[k]} 1 0" title="${k}: ${c[k]}">${mini?"":c[k]}</span>`).join("")+`</div>`;
+}
+function drawHist(key){
+  const vals = wajibVals[key], x0=350, step=50, nb=9;
+  const bins = Array(nb).fill(0);
+  vals.forEach(v=>{ let i=Math.floor((v-x0)/step); i=Math.max(0,Math.min(nb-1,i)); bins[i]++; });
+  const max = Math.max(...bins), top = Math.max(5, Math.ceil(max/5)*5);
+  const W=640,H=230,L=34,R=10,T=22,B=34, pw=W-L-R, ph=H-T-B, bw=pw/nb;
+  const X = v => L + (v-x0)/(step*nb)*pw, Y = c => T + ph - c/top*ph;
+  let g = "";
+  for(let t=0;t<=top;t+=top/5){ g += `<line class="axis" x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L-6}" y="${Y(t)+4}" text-anchor="end">${t}</text>`; }
+  bins.forEach((c,i)=>{ const x=L+i*bw+3; g += `<rect class="bar" x="${x}" y="${Y(c)}" width="${bw-6}" height="${T+ph-Y(c)}" rx="2" fill="#2f4bb7"/>` + (c? `<text x="${x+(bw-6)/2}" y="${Y(c)-5}" text-anchor="middle" style="fill:var(--fg);font-weight:600">${c}</text>`:""); });
+  for(let i=0;i<=nb;i++){ g += `<text x="${L+i*bw}" y="${H-14}" text-anchor="middle">${x0+i*step}</text>`; }
+  [[600,"Baik 600"],[725,"Istimewa 725"]].forEach(([v,l])=>{ g += `<line class="ref" x1="${X(v)}" x2="${X(v)}" y1="${T-6}" y2="${T+ph}"/><text x="${X(v)+4}" y="${T-9}">${l}</text>`; });
+  $("hist").innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram nilai ${esc(WAJIB.find(w=>w.key===key).name)}">${g}</svg>`;
+  document.querySelector("#hist svg .bar") && document.querySelectorAll("#hist svg .bar").forEach(b=>b.setAttribute("fill","var(--accent)"));
+}
+
+/* ---------- analisis per siswa ---------- */
+let sel = S[0].no;
+function analyze(s){
+  const rows = s.items.map(it=>{
+    const b = bench(it);
+    return {...it, avg:b.avg, n:b.n, rank:1+b.vals.filter(x=>x>it.v).length, delta:it.v-b.avg};
+  });
+  const strong = rows.filter(r=>r.k==="Baik"||r.k==="Istimewa").sort((a,b)=>b.v-a.v);
+  const weak = rows.filter(r=>r.k==="Memadai"||r.k==="Kurang").sort((a,b)=>a.v-b.v);
+  const relBest = [...rows].sort((a,b)=>b.delta-a.delta)[0];
+  const relLow = [...rows].sort((a,b)=>a.delta-b.delta)[0];
+  const rel = r => r.n<2 ? "belum ada pembanding karena hanya satu peminat" : `${nf(Math.abs(r.delta))} poin ${r.delta>=0?"di atas":"di bawah"} rata-rata ${r.type==="wajib"?"sekolah":"peminat mapel ini"}`;
+  const note = r => r.type==="pilihan"&&r.n>=2&&r.n<5 ? ` (pembanding hanya ${r.n} peserta)` : "";
+  const blocks = [];
+  blocks.push({h:"Gambaran umum", items:[`Rata-rata lima mata pelajaran ${nf(s.avg)}, peringkat ${s.rank} dari ${S.length} peserta di sekolah. ${strong.length} dari 5 mata pelajaran berada di kategori Baik atau Istimewa.`]});
+  blocks.push({h:"Kekuatan", items: strong.length ? strong.map(r=>`${r.name}: ${nf(r.v)} (${r.k}), ${rel(r)}${note(r)}.`) : [`Belum ada mata pelajaran di kategori Baik. Posisi terbaik terhadap rata-rata ada di ${relBest.name}: ${nf(relBest.v)}, ${rel(relBest)}${note(relBest)}.`]});
+  blocks.push({h:"Perlu penguatan", items: weak.length ? weak.map(r=>`${r.name}: ${nf(r.v)} (${r.k}), ${rel(r)}${note(r)}.`) : ["Semua mata pelajaran sudah di kategori Baik atau Istimewa."]});
+  const tips = [];
+  weak.forEach(r=>{ tips.push(r.k==="Kurang" ? `${r.name}: nilai berada di kategori Kurang, sebaiknya mendapat pendampingan khusus dari guru mata pelajaran.` : `${r.name}: prioritaskan latihan soal dan pembahasan materi yang belum dikuasai.`); });
+  strong.filter(r=>r.k==="Istimewa").forEach(r=>tips.push(`${r.name}: pertahankan, bisa diberi pengayaan atau dilibatkan sebagai tutor sebaya.`));
+  if(!tips.length) tips.push("Pertahankan pola belajar saat ini dan tambah pengayaan.");
+  blocks.push({h:"Saran tindak lanjut", items:tips});
+  return {rows, blocks, relBest, relLow};
+}
+function pct(v){ return Math.max(0,Math.min(100,(v-LO)/(HI-LO)*100)); }
+function renderStudent(){
+  const s = S.find(x=>x.no===sel); if(!s){ $("student").innerHTML=`<p class="empty">Siswa tidak ditemukan.</p>`; return; }
+  const a = analyze(s);
+  const kpis = `<div class="kpis">
+    <div class="kpi"><div class="v num">${nf(s.avg)}</div><div class="l">Rata-rata 5 mata pelajaran</div></div>
+    <div class="kpi"><div class="v num">${s.rank} <span class="muted" style="font-size:1rem">/ ${S.length}</span></div><div class="l">Peringkat di sekolah</div></div>
+    <div class="kpi"><div class="v num">${nf(s.avgW)}</div><div class="l">Rata-rata mapel wajib</div></div>
+    <div class="kpi"><div class="v num">${a.rows.filter(r=>r.k==="Baik"||r.k==="Istimewa").length} / 5</div><div class="l">Mapel Baik atau Istimewa</div></div></div>`;
+  const cmp = a.rows.map(r=>`<div class="cmp-row ${kc(r.k)}">
+      <div class="top"><span class="nm">${esc(r.name)}<small>${r.type==="wajib"?"Wajib":"Pilihan"}</small></span>
+      <span><strong class="num">${nf(r.v)}</strong> <span class="pill ${kc(r.k)}"><span class="dot"></span>${r.k}</span></span></div>
+      <div class="track" role="img" aria-label="${esc(r.name)} ${nf(r.v)}, rata-rata ${nf(r.avg)}">
+        <div class="zone b" style="left:${pct(600)}%;width:${pct(725)-pct(600)}%"></div>
+        <div class="zone i" style="left:${pct(725)}%;right:0"></div>
+        <div class="fill" style="width:${pct(r.v)}%"></div>
+        <div class="avgm" style="left:${pct(r.avg)}%" title="Rata-rata ${nf(r.avg)}"></div>
+      </div>
+      <div class="small muted num" style="font-size:.82rem;margin-top:4px">${r.n<2 ? "Satu-satunya peminat mapel ini, belum ada pembanding" : `Rata-rata ${r.type==="wajib"?"sekolah":"peminat ("+r.n+")"} ${nf(r.avg)} · selisih ${sg(r.delta)} · peringkat ${r.rank} dari ${r.n}`}</div>
+    </div>`).join("");
+  const notes = a.blocks.map(b=>`<div><h3>${b.h}</h3>${b.items.length>1?"<ul>"+b.items.map(t=>`<li>${esc(t)}</li>`).join("")+"</ul>":`<p>${esc(b.items[0])}</p>`}</div>`).join("");
+  $("student").innerHTML = `<div class="stack">
+    <div class="panel"><div class="shead"><div><span class="eyebrow">Peserta ${s.no} dari ${S.length}</span><h2>${esc(s.nama)}</h2></div>
+      <div><button class="btn" id="pdfBtn" type="button" hidden>Unduh analisis (PDF)</button></div></div>
+      <p class="status" id="pstatus" role="status"></p>${kpis}</div>
+    <div class="panel"><h3>Nilai dibanding rata-rata</h3><p class="sub">Garis putus-putus adalah rata-rata pembanding. Bagian berwarna di latar menandai perkiraan rentang Baik dan Istimewa.</p>
+      <div class="cmp">${cmp}</div>
+      <div class="axisrow" aria-hidden="true">${[300,400,500,600,725,800].map(v=>`<span style="left:${pct(v)}%">${v}</span>`).join("")}</div></div>
+    <div class="panel"><h2 style="margin-bottom:12px">Analisis</h2><div class="notes">${notes}</div></div></div>`;
+  if(dl) { const b=$("pdfBtn"); b.hidden=false; b.addEventListener("click",()=>makePdf(s,a)); }
+}
+function fillSelect(filter){
+  const f = (filter||"").trim().toLowerCase();
+  const list = S.filter(s=>!f||s.nama.toLowerCase().includes(f)).sort((a,b)=>a.nama.localeCompare(b.nama,"id"));
+  const o = $("sel");
+  o.innerHTML = list.length ? list.map(s=>`<option value="${s.no}">${esc(s.nama)}</option>`).join("") : `<option value="">Tidak ada yang cocok</option>`;
+  if(list.length){ if(!list.some(s=>s.no===sel)) sel = list[0].no; o.value = String(sel); }
+  return list;
+}
+function initStudent(){
+  fillSelect("");
+  $("q").addEventListener("input",e=>{ fillSelect(e.target.value); renderStudent(); });
+  $("sel").addEventListener("change",e=>{ if(e.target.value){ sel=+e.target.value; renderStudent(); } });
+  const step = d => {
+    const opts = [...$("sel").options].filter(o=>o.value); if(!opts.length) return;
+    let i = opts.findIndex(o=>+o.value===sel); i = (i+d+opts.length)%opts.length;
+    sel = +opts[i].value; $("sel").value = String(sel); renderStudent();
+  };
+  $("prev").addEventListener("click",()=>step(-1)); $("next").addEventListener("click",()=>step(1));
+  renderStudent();
+}
+
+/* ---------- unduh ---------- */
+let dl = null;
+async function saveFile(filename,data,statusId){
+  const st = $(statusId);
+  try{ await dl.save({filename,data}); if(st) st.textContent = "Berkas disimpan: "+filename; }
+  catch(e){ if(st) st.textContent = e && e.code==="declined" ? "Unduhan dibatalkan." : "Berkas tidak dapat diunduh di tampilan ini."; }
+}
+function makePdf(s,a){
+  const st = $("pstatus");
+  if(!(window.jspdf && window.jspdf.jsPDF)){ st.textContent="Pembuat PDF belum termuat. Muat ulang halaman lalu coba lagi."; return; }
+  const doc = new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+  const W=210, M=16; let y=18;
+  const text = (t,x,yy,o)=>doc.text(String(t),x,yy,o);
+  doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.setTextColor(90,106,100);
+  text("HASIL TES KEMAMPUAN AKADEMIK SMA/MA 2026",M,y); y+=6;
+  doc.setFontSize(17); doc.setTextColor(20,33,29); text("Analisis Hasil TKA Per Siswa",M,y); y+=7;
+  doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(90,106,100);
+  text("SMA Pesantren Unggul Al Bayan Cendekia, Kabupaten Cianjur",M,y); y+=10;
+  doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.setTextColor(20,33,29); text(s.nama,M,y); y+=6;
+  doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(60,72,67);
+  text(`Rata-rata 5 mata pelajaran ${nf(s.avg)}  |  Peringkat ${s.rank} dari ${S.length} peserta di sekolah`,M,y); y+=9;
+  // header tabel
+  const cols=[M,M+66,M+86,M+112,M+138,M+160];
+  doc.setFillColor(232,238,236); doc.rect(M,y-4.5,W-2*M,7,"F");
+  doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.setTextColor(60,72,67);
+  ["Mata pelajaran","Nilai","Kategori","Rata-rata","Selisih","Peringkat"].forEach((h,i)=>text(h,cols[i],y));
+  y+=7; doc.setFont("helvetica","normal"); doc.setFontSize(9.5);
+  a.rows.forEach(r=>{
+    doc.setTextColor(20,33,29);
+    text(`${r.name}${r.type==="pilihan"?" (pilihan)":""}`.slice(0,40),cols[0],y);
+    doc.setFont("helvetica","bold"); text(nf(r.v),cols[1],y);
+    const c=CATCOL[r.k]; doc.setTextColor(c[0],c[1],c[2]); text(r.k,cols[2],y);
+    doc.setFont("helvetica","normal"); doc.setTextColor(20,33,29);
+    if(r.n<2){ text("-",cols[3],y); text("-",cols[4],y); text("-",cols[5],y); }
+    else { text(nf(r.avg),cols[3],y); text(sg(r.delta),cols[4],y); text(`${r.rank} / ${r.n}`,cols[5],y); }
+    y+=6.5;
+  });
+  y+=4;
+  doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(20,33,29); text("Nilai dibanding rata-rata",M,y); y+=6;
+  const bx=M+52, bw=W-M-bx, X=v=>bx+(Math.max(LO,Math.min(HI,v))-LO)/(HI-LO)*bw;
+  doc.setFont("helvetica","normal"); doc.setFontSize(8.5);
+  a.rows.forEach(r=>{
+    doc.setTextColor(60,72,67); text(r.name.slice(0,30),M,y+3.2);
+    doc.setFillColor(232,238,236); doc.rect(bx,y,bw,4.5,"F");
+    doc.setFillColor(214,236,235); doc.rect(X(600),y,X(725)-X(600),4.5,"F");
+    doc.setFillColor(208,228,218); doc.rect(X(725),y,X(HI)-X(725),4.5,"F");
+    const c=CATCOL[r.k]; doc.setFillColor(c[0],c[1],c[2]); doc.rect(bx,y+0.8,X(r.v)-bx,2.9,"F");
+    doc.setDrawColor(20,33,29); doc.setLineWidth(0.4); doc.line(X(r.avg),y-1,X(r.avg),y+5.5);
+    y+=9;
+  });
+  doc.setTextColor(90,106,100); doc.setFontSize(7.5);
+  [300,400,500,600,725,800].forEach(v=>text(String(v),X(v),y,{align:"center"}));
+  y+=4; text("Garis hitam: rata-rata pembanding. Latar hijau: perkiraan rentang Baik (600-725) dan Istimewa (di atas 725).",M,y); y+=9;
+  a.blocks.forEach(b=>{
+    if(y>262){ doc.addPage(); y=18; }
+    doc.setFont("helvetica","bold"); doc.setFontSize(10.5); doc.setTextColor(20,33,29); text(b.h,M,y); y+=5.5;
+    doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(40,52,47);
+    b.items.forEach(t=>{
+      const lines = doc.splitTextToSize((b.items.length>1?"- ":"")+t,W-2*M-(b.items.length>1?3:0));
+      lines.forEach(l=>{ if(y>280){ doc.addPage(); y=18; } text(l,M+(b.items.length>1?3:0),y); y+=4.8; });
+      y+=1;
+    });
+    y+=3;
+  });
+  doc.setFontSize(7.5); doc.setTextColor(120,132,127);
+  const tgl = new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+  text(`Sumber: DKHTKA SMA Pesantren Unggul Al Bayan Cendekia. Dibuat ${tgl}. Peringkat dan rata-rata hanya membandingkan peserta di sekolah ini.`,M,289);
+  const fn = "Analisis_TKA_"+s.nama.normalize("NFD").replace(/[^\w\s-]/g,"").trim().replace(/\s+/g,"_")+".pdf";
+  saveFile(fn, doc.output("arraybuffer"), "pstatus");
+}
+
+/* ---------- data lengkap ---------- */
+let sortKey="no", sortDir=1;
+const COLS = [
+  {k:"no",l:"No",v:s=>s.no,r:true},
+  {k:"nama",l:"Nama",v:s=>s.nama},
+  {k:"indo",l:"B. Indonesia",v:s=>s.items[0].v,r:true},
+  {k:"mat",l:"Matematika",v:s=>s.items[1].v,r:true},
+  {k:"ing",l:"B. Inggris",v:s=>s.items[2].v,r:true},
+  {k:"p1",l:"Pilihan 1",v:s=>s.items[3].v,r:true},
+  {k:"p2",l:"Pilihan 2",v:s=>s.items[4].v,r:true},
+  {k:"avg",l:"Rata-rata",v:s=>s.avg,r:true}
+];
+const cell = it => `<div class="sc"><strong class="num">${nf(it.v)}</strong><span class="pill ${kc(it.k)}"><span class="dot"></span>${it.k}</span></div>`;
+const pcell = it => `<div class="pl"><span>${esc(sname(it.name))}</span><span class="sc" style="align-items:flex-start"><strong class="num">${nf(it.v)}</strong><span class="pill ${kc(it.k)}"><span class="dot"></span>${it.k}</span></span></div>`;
+function renderData(){
+  const f = $("dq").value.trim().toLowerCase();
+  let list = S.filter(s=>!f || s.nama.toLowerCase().includes(f) || s.items.slice(3).some(i=>i.name.toLowerCase().includes(f)));
+  const col = COLS.find(c=>c.k===sortKey);
+  list.sort((a,b)=>{ const x=col.v(a), y=col.v(b); return (typeof x==="string"?x.localeCompare(y,"id"):x-y)*sortDir || a.no-b.no; });
+  $("dtable").innerHTML = `<thead><tr>`+COLS.map(c=>`<th class="${c.r?"r":""}" aria-sort="${c.k===sortKey?(sortDir>0?"ascending":"descending"):"none"}"><button type="button" data-s="${c.k}">${c.l}${c.k===sortKey?(sortDir>0?" ▲":" ▼"):""}</button></th>`).join("")+`</tr></thead><tbody>`+
+    list.map(s=>`<tr><td class="r num">${s.no}</td><td><button class="linkbtn" type="button" data-open="${s.no}">${esc(s.nama)}</button></td><td class="r">${cell(s.items[0])}</td><td class="r">${cell(s.items[1])}</td><td class="r">${cell(s.items[2])}</td><td>${pcell(s.items[3])}</td><td>${pcell(s.items[4])}</td><td class="r num"><strong>${nf(s.avg)}</strong></td></tr>`).join("")+`</tbody>`;
+  $("dstatus").textContent = `Menampilkan ${list.length} dari ${S.length} peserta.`;
+}
+function initData(){
+  $("dq").addEventListener("input",renderData);
+  $("dtable").addEventListener("click",e=>{
+    const sb = e.target.closest("[data-s]"); if(sb){ const k=sb.dataset.s; if(sortKey===k) sortDir=-sortDir; else { sortKey=k; sortDir=k==="nama"||k==="no"?1:-1; } renderData(); return; }
+    const ob = e.target.closest("[data-open]"); if(ob){ sel=+ob.dataset.open; $("q").value=""; fillSelect(""); renderStudent(); location.hash="#siswa"; }
+  });
+  renderData();
+}
+function csvAll(){
+  const q = v => '"'+String(v).replace(/"/g,'""')+'"';
+  const head = ["No","Nama","Bahasa Indonesia","Kategori","Matematika","Kategori","Bahasa Inggris","Kategori","Pilihan 1","Nilai","Kategori","Pilihan 2","Nilai","Kategori","Rata-rata 5 mapel","Peringkat"];
+  const rows = S.map(s=>[s.no,s.nama,...s.items.slice(0,3).flatMap(i=>[i.v,i.k]),...s.items.slice(3).flatMap(i=>[i.name,i.v,i.k]),s.avg.toFixed(2),s.rank]);
+  return "\ufeff"+[head,...rows].map(r=>r.map(q).join(",")).join("\r\n");
+}
+
+/* ---------- mulai ---------- */
+renderSummary(); initStudent(); initData(); route();
+(async()=>{
+  try{ dl = await claude.use("downloads"); }catch(e){ dl = null; }
+  if(dl){
+    renderStudent();
+    const b = $("csvAll"); b.hidden = false;
+    b.addEventListener("click",()=>saveFile("Data_TKA_2026.csv",csvAll(),"dstatus"));
+  }
+})();
+</script>
+
+</body></html>
